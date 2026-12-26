@@ -15,6 +15,7 @@ export interface MountState {
   error?: string;
 }
 
+let mountedFolderId: string | undefined;
 let mountProcess: ChildProcess | null = null;
 let currentState: MountState = {
   status: 'unmounted',
@@ -202,6 +203,7 @@ export async function startMount(): Promise<MountState> {
     ];
 
     const proc = spawn(bin, args, { windowsHide: true });
+    mountedFolderId = folder.id;
     mountProcess = proc;
 
     let stderrBuf = '';
@@ -210,6 +212,7 @@ export async function startMount(): Promise<MountState> {
     });
 
     proc.on('error', (err) => {
+      if (mountProcess !== proc) return;
       mountProcess = null;
       setState({
         status: 'error',
@@ -219,6 +222,7 @@ export async function startMount(): Promise<MountState> {
     });
 
     proc.on('exit', (code) => {
+      if (mountProcess !== proc) return;
       mountProcess = null;
       if (currentState.status !== 'unmounted') {
         setState({
@@ -232,7 +236,7 @@ export async function startMount(): Promise<MountState> {
     // Wait briefly for the virtual drive letter to appear
     const deadline = Date.now() + 8000;
     while (Date.now() < deadline) {
-      if (!mountProcess) break;
+      if (mountProcess !== proc) break;
       if (fs.existsSync(`${letter}\\`)) {
         setState({ status: 'mounted', driveLetter: letter, error: undefined });
         return getMountState();
@@ -240,8 +244,9 @@ export async function startMount(): Promise<MountState> {
       await new Promise((r) => setTimeout(r, 300));
     }
 
-    if (mountProcess) {
-      setState({ status: 'mounted', driveLetter: letter, error: undefined });
+    if (mountProcess === proc) {
+      stopMount();
+      setState({ status: 'error', error: 'Drive did not appear. Check WinFsp and retry Mount Drive.' });
     }
     return getMountState();
   } catch (err) {
@@ -269,5 +274,8 @@ export function stopMount(): MountState {
 
 export function getMountedFilePath(fileName: string): string | null {
   if (currentState.status !== 'mounted' || !currentState.driveLetter) return null;
+  if (mountedFolderId !== getSelectedFolder()?.id) {
+    throw new Error('The selected folder changed. Unmount and mount Drive again.');
+  }
   return `${currentState.driveLetter}\\${fileName}`;
 }
