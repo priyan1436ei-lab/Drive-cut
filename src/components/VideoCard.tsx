@@ -1,4 +1,4 @@
-import { Film, Cloud } from 'lucide-react';
+import { Film, Cloud, GripVertical } from 'lucide-react';
 import type { DriveVideo } from '../types/ipc';
 
 interface VideoCardProps {
@@ -63,7 +63,7 @@ export function VideoCard({ video, selected, canDrag, onSelect }: VideoCardProps
         }
       }}
       title={canDrag ? 'Click to preview · Drag to CapCut' : 'Click to preview · Mount Drive to drag into CapCut'}
-      className={`group text-left rounded-2xl overflow-hidden bg-surface border card-hover flex flex-col cursor-pointer select-none ${
+      className={`group text-left rounded-2xl overflow-hidden bg-surface border card-hover flex flex-col focus-visible:outline-accent ${canDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"} select-none ${
         selected
           ? 'border-accent ring-1 ring-accent/40'
           : 'border-border hover:border-accent/50'
@@ -87,6 +87,11 @@ export function VideoCard({ video, selected, canDrag, onSelect }: VideoCardProps
           <span>In Drive</span>
         </span>
 
+        {canDrag && (
+          <span className="absolute top-2 right-2 rounded-lg bg-bg/85 p-1 text-white group-hover:bg-accent">
+            <GripVertical className="w-4 h-4" />
+          </span>
+        )}
         {video.durationMillis && (
           <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-bg/85 text-text tabular-nums">
             {formatDuration(video.durationMillis)}

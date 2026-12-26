@@ -79,14 +79,12 @@ onMountStateChange((state) => {
 });
 
 // Drag to CapCut & Show in Explorer IPC
-ipcMain.on('drag:start', (event, fileName: string) => {
-  const result = startNativeDrag(event.sender, fileName);
-  if (!result.ok) {
-    console.error('[drag:start] failed:', result.error);
-    event.sender.send('drag:error', result.error ?? 'Drag failed');
-  }
+ipcMain.on('drag:start', (event, files) => startNativeDrag(event.sender, files));
+ipcMain.handle('drag:showInExplorer', (event, file) => {
+  const result = showInExplorer(file);
+  if (!result.ok) event.sender.send('drag:error', { fileIds: [file?.id], message: result.error });
+  return result;
 });
-ipcMain.handle('drag:showInExplorer', (_event, fileName: string) => showInExplorer(fileName));
 
 // Make Available Offline IPC
 ipcMain.handle('offline:start', (event, fileName: string, size: number) =>
