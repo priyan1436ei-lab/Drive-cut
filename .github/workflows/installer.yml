@@ -1,0 +1,65 @@
+name: DriveCut Windows installer
+on:
+  push:
+    branches: ['release/windows-0.2']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: node --test scripts/test-drag.cjs scripts/test-mount.cjs scripts/test-windows-access.cjs scripts/test-prepare.cjs
+      - run: npx --no-install electron scripts/windows-smoke.cjs
+        timeout-minutes: 2
+      - name: Verify and bundle rclone
+        run: |
+          $url = 'https://downloads.rclone.org/v1.70.3'
+          $zip = 'rclone-v1.70.3-windows-amd64.zip'
+          Invoke-WebRequest "$url/$zip" -OutFile $zip
+          Invoke-WebRequest "$url/SHA256SUMS" -OutFile sums.txt
+          $hash = (Get-FileHash $zip).Hash
+          if (!(Select-String -Path sums.txt -Pattern "^$hash\s+\*?$([regex]::Escape($zip))$")) { throw 'Checksum mismatch' }
+          Expand-Archive $zip -DestinationPath tools
+          mkdir resources
+          Copy-Item tools/*/rclone.exe resources/
+          ./resources/rclone.exe version
+      - name: Package and check Windows installer
+        run: |
+          npx --no-install electron-builder --win nsis --x64 --publish never
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $exe = Get-Item release/*.exe
+          if ($exe.Count -ne 1 -or $exe.Length -lt 40000000) { throw 'Missing installer' }
+          if (!(Test-Path release/win-unpacked/resources/rclone.exe)) { throw 'Missing rclone' }
+          mkdir output
+          Copy-Item $exe.FullName output/DriveCut-Setup-x64.exe
+          cd output
+          $hash = (Get-FileHash DriveCut-Setup-x64.exe).Hash
+          "$hash  DriveCut-Setup-x64.exe" | Tee-Object -FilePath SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DriveCut-x64
+          path: output/
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: DriveCut-x64
+      - name: Publish installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.2.0 DriveCut-Setup-x64.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "DriveCut 0.2.0 for Windows x64" --notes "Unsigned Windows installer. Configure GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET as user environment variables before starting. Download to drag saves a copy under Downloads/DriveCut. Keep that copy for your editing project. Mount Drive requires WinFsp. Includes rclone 1.70.3 (https://github.com/rclone/rclone/blob/v1.70.3/COPYING)."

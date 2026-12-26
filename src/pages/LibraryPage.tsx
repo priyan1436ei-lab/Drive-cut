@@ -193,9 +193,9 @@ export function LibraryPage({ searchQuery, selectedVideo, canDrag, onSelectVideo
         <div className="flex-1 overflow-y-auto px-1 pb-4 space-y-4">
           <div role="status" className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-xs">
             <GripVertical className={canDrag ? 'w-4 h-4 text-success' : 'w-4 h-4 text-muted'} />
-            <strong>{canDrag ? 'Drag a clip' : 'Mount Drive'}</strong>
+            <strong>{canDrag ? 'Drag a clip' : 'Download a clip'}</strong>
             <MoveRight className="w-4 h-4 text-accent" />
-            <span>{canDrag ? 'Drop into CapCut' : 'Enable drag and drop'}</span>
+            <span>{canDrag ? 'Drop into CapCut' : 'Drag to CapCut · Saved in Downloads / DriveCut'}</span>
             <span className="ml-auto text-muted">{videos.length} clips</span>
           </div>
           {videoError && (
@@ -207,7 +207,7 @@ export function LibraryPage({ searchQuery, selectedVideo, canDrag, onSelectVideo
           )}
 
           {loadingVideos ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 clip-grid gap-4">
               {Array.from({ length: 8 }).map((_, i) => (
                 <div
                   key={i}
@@ -233,7 +233,7 @@ export function LibraryPage({ searchQuery, selectedVideo, canDrag, onSelectVideo
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 clip-grid gap-4">
                 {videos.map((video) => (
                   <VideoCard
                     key={video.id}

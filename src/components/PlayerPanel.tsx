@@ -440,7 +440,7 @@ export function PlayerPanel({
                   />
                 </div>
                 <div className="flex justify-between text-[10px] text-muted tabular-nums">
-                  <span>Caching… {offline.percent}%</span>
+                  <span>Downloading… {offline.percent}%</span>
                   <span>{formatBytes(offline.loaded)} / {formatBytes(offline.total)}</span>
                 </div>
               </div>
@@ -448,7 +448,7 @@ export function PlayerPanel({
 
             {offline?.state === 'ready' && (
               <div className="text-[11px] text-success bg-success/10 border border-success/30 rounded-lg px-2.5 py-1.5 text-center">
-                Cached locally (may be evicted when cache is full)
+                Saved in Downloads / DriveCut · Keep this file for CapCut
               </div>
             )}
 
@@ -460,31 +460,31 @@ export function PlayerPanel({
 
             <button
               type="button"
-              disabled={!video || !isMounted}
+              disabled={!video}
               onClick={() => {
                 if (!video || !window.drivecut?.cache) return;
                 if (offline?.state === 'preparing') {
                   window.drivecut.cache.cancel([video.id]);
                   setOffline(null);
                 } else {
-                  window.drivecut.cache.prepare([video]);
+                  window.drivecut.cache.prepare([video]).catch(() => setCodecError('Download failed. Try again.'));
                 }
               }}
-              title={!isMounted ? 'Mount Drive first to cache offline' : 'Read file into rclone cache'}
+              title="Save a local copy for editing"
               className="w-full h-10 rounded-xl bg-white/[0.06] border border-white/10 text-xs font-medium text-text hover:border-accent/50 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed card-hover"
             >
               <Download className="w-3.5 h-3.5" />
               <span>
                 {offline?.state === 'preparing'
-                  ? 'Cancel Caching'
+                  ? 'Cancel download'
                   : offline?.state === 'ready'
-                    ? 'Cached Offline'
-                    : 'Make Available Offline'}
+                    ? 'Ready to drag'
+                    : 'Download for editing'}
               </span>
             </button>
             <button
               type="button"
-              disabled={!video || !isMounted}
+              disabled={!video || (!isMounted && offline?.state !== 'ready')}
               onClick={() => video && window.drivecut?.drag?.showInExplorer(video)}
               title={!isMounted ? 'Mount Drive first to open in Explorer' : 'Show file on virtual drive'}
               className="w-full h-10 rounded-xl bg-white/[0.06] border border-white/10 text-xs font-medium text-text hover:border-accent/50 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed card-hover"
