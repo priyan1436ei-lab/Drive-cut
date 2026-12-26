@@ -27,7 +27,7 @@ function fixture({ installed = true, ready = true, full = false } = {}) {
       spawned = true;
       return proc;
     } },
-    './auth': { getValidAccessToken: async () => 'fixture', loadTokens: () => null },
+    './auth': { getOAuthCredentials: () => ({ clientId: 'fixture', clientSecret: 'fixture' }), getValidAccessToken: async () => 'fixture', loadTokens: () => null },
     './drive': { getSelectedFolder: () => folder }
   };
   const api = {};
