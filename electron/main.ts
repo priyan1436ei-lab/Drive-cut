@@ -1,4 +1,6 @@
 import { app, BrowserWindow, ipcMain, shell } from 'electron';
+import { localClip, prepareClip, cancelClip } from './services/prepare';
+import type { DriveVideo } from './preload';
 import path from 'node:path';
 import { clearTokens, getAuthStatus, startGoogleOAuth } from './services/auth';
 import {
@@ -79,9 +81,12 @@ onMountStateChange((state) => {
 });
 
 // Drag to CapCut & Show in Explorer IPC
-ipcMain.on('drag:start', (event, files) => startNativeDrag(event.sender, files));
+ipcMain.handle('cache:prepare', (event, files: DriveVideo[]) =>
+  Promise.all(files.map(file => prepareClip(event.sender, file))));
+ipcMain.handle('cache:cancel', (_, ids: string[]) => ids.forEach(cancelClip));
+ipcMain.on('drag:start', (event, files) => startNativeDrag(event.sender, files, localClip));
 ipcMain.handle('drag:showInExplorer', (event, file) => {
-  const result = showInExplorer(file);
+  const result = showInExplorer(file, localClip);
   if (!result.ok) event.sender.send('drag:error', { fileIds: [file?.id], message: result.error });
   return result;
 });

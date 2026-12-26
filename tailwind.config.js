@@ -5,11 +5,11 @@ export default {
     extend: {
       colors: {
         bg: '#0F1115',
-        surface: '#181B22',
-        border: '#2A2F3A',
+        surface: '#151F29',
+        border: '#293943',
         text: '#F2F4F8',
-        muted: '#9AA3B2',
-        accent: '#4F8CFF',
+        muted: '#A5B6C4',
+        accent: '#72DDD1',
         success: '#35C48B',
         error: '#FF5D6C',
       },

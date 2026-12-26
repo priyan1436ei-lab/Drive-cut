@@ -151,3 +151,36 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.24);
 }
+
+.ambient-bg {
+  background: radial-gradient(ellipse at 8% 0%, #143836 0, transparent 42%),
+    radial-gradient(ellipse at 96% 100%, #202440 0, transparent 48%), #090f16;
+}
+.glass-panel {
+  background: linear-gradient(135deg, #192832c9, #0f1824e0);
+  border-color: #c4faff1a;
+  box-shadow: inset 0 1px #ffffff0b, 0 12px 32px #03081036;
+}
+.clip-grid { grid-template-columns: repeat(auto-fill, minmax(min(218px, 100%), 1fr)); }
+.clip-grid [role=group] { background: linear-gradient(145deg,#1b2934,#111c27); }
+.drag-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px;
+  margin-top: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: #92f1e2;
+  background: #48cbb611;
+  border-top: 1px solid #87f5e121;
+}
+button.drag-strip { color: #c9d9ef; background: #839bd711; }
+button.drag-strip:hover, [draggable=true]:hover .drag-strip {
+  background: #72ddd1;
+  color: #10262c;
+}
+:focus-visible { outline: 2px solid #72ddd1; outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
