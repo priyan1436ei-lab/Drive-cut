@@ -1,0 +1,31 @@
+name: DriveCut Windows checks
+on:
+  push:
+    branches: [main, 'test/windows-drivecut']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    if: github.event_name != 'pull_request' || github.head_ref != 'test/windows-drivecut' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - name: Compile Windows renderer and Electron main process
+        run: npm run build
+      - name: Drag paths and simulated WinFsp and rclone lifecycle
+        run: node --test scripts/test-drag.cjs scripts/test-mount.cjs
+      - name: Windows file access and read denial
+        run: node --test scripts/test-windows-access.cjs
+      - name: Launch DriveCut and invoke native drag via preload
+        timeout-minutes: 2
+        run: npx --no-install electron scripts/windows-smoke.cjs

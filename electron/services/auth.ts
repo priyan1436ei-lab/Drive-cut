@@ -1,4 +1,4 @@
-import { app, safeStorage, shell } from 'electron';
+import { app, dialog, safeStorage, shell } from 'electron';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -27,28 +27,48 @@ function getTokenFilePath(): string {
   return path.join(app.getPath('userData'), 'tokens.enc');
 }
 
-function getOAuthCredentials(): { clientId: string; clientSecret: string } | null {
-  // Load .env from project root if present and env vars are not already set
-  const envPath = path.join(process.cwd(), '.env');
-  if (fs.existsSync(envPath)) {
-    const lines = fs.readFileSync(envPath, 'utf-8').split(/\r?\n/);
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith('#')) continue;
-      const eq = trimmed.indexOf('=');
-      if (eq === -1) continue;
-      const key = trimmed.slice(0, eq).trim();
-      const val = trimmed.slice(eq + 1).trim();
-      if (!process.env[key] && val) {
-        process.env[key] = val;
-      }
-    }
-  }
+const desktopId = '987162208966-q72jp6mqnfuogdrhoeuc0s1a2hfoeou3.apps.googleusercontent.com';
+const configFile = () => path.join(app.getPath('userData'), 'google-client.enc');
 
-  const clientId = process.env.GOOGLE_CLIENT_ID ?? '';
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET ?? '';
-  if (!clientId || !clientSecret) return null;
+export function parseClient(text: string) {
+  const raw = text.trim();
+  const values = raw.startsWith('{') ? JSON.parse(raw).installed : null;
+  const field = (key: string) => raw.split(/\r?\n/).map(s => s.trim())
+    .find(s => s.startsWith(key + '='))?.slice(key.length + 1).trim().replace(/^["']|["']$/g, '');
+  const clientId = values?.client_id ?? field('GOOGLE_CLIENT_ID') ?? desktopId;
+  const clientSecret = values?.client_secret ?? field('GOOGLE_CLIENT_SECRET');
+  if (clientId !== desktopId || typeof clientSecret !== 'string' || !/^[\w.-]{12,256}$/.test(clientSecret)) {
+    throw new Error('Choose the matching Desktop OAuth JSON or .env with a valid client secret.');
+  }
   return { clientId, clientSecret };
+}
+
+export function getOAuthCredentials() {
+  try {
+    const secret = process.env.GOOGLE_CLIENT_SECRET;
+    if (secret) return { clientId: process.env.GOOGLE_CLIENT_ID || desktopId, clientSecret: secret };
+    if (fs.existsSync(configFile()) && safeStorage.isEncryptionAvailable()) {
+      return parseClient(safeStorage.decryptString(fs.readFileSync(configFile())));
+    }
+    if (!app.isPackaged) {
+      const env = fs.readFileSync(path.join(app.getAppPath(), '.env'), 'utf8');
+      return parseClient(env);
+    }
+  } catch { /* Prompt on explicit Connect only. */ }
+  return null;
+}
+
+async function importClient() {
+  const selection = await dialog.showOpenDialog({
+    title: 'DriveCut — select Google Desktop OAuth JSON or .env',
+    properties: ['openFile']
+  });
+  if (selection.canceled || !selection.filePaths.length) return null;
+  const file = selection.filePaths[0];
+  if (!safeStorage.isEncryptionAvailable() || fs.statSync(file).size > 65536) throw new Error();
+  const client = parseClient(fs.readFileSync(file, 'utf8'));
+  fs.writeFileSync(configFile(), safeStorage.encryptString('GOOGLE_CLIENT_SECRET=' + client.clientSecret), { mode: 0o600 });
+  return client;
 }
 
 function base64UrlEncode(buffer: Buffer): string {
@@ -106,7 +126,7 @@ export async function getValidAccessToken(): Promise<string> {
 
   const creds = getOAuthCredentials();
   if (!creds) {
-    throw new Error('Missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET in .env.');
+    throw new Error('Reconnect Google Drive to configure OAuth.');
   }
 
   const tokenRes = await fetch(TOKEN_ENDPOINT, {
@@ -159,13 +179,13 @@ export function getAuthStatus(): AuthStatus {
 }
 
 export async function startGoogleOAuth(): Promise<AuthStatus> {
-  const creds = getOAuthCredentials();
+  const creds = getOAuthCredentials() ?? await importClient().catch(() => null);
   if (!creds) {
     return {
       connected: false,
       needsReconnect: false,
       configured: false,
-      error: 'Missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET in .env. See .env.example.',
+      error: 'Connect requires a matching Desktop OAuth JSON or .env and Windows encryption.',
     };
   }
 

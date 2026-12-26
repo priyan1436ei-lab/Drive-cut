@@ -1,6 +1,6 @@
 {
   "name": "drivecut",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "description": "Windows desktop app to browse, play, and drag Google Drive videos into CapCut without copying the whole library.",
   "main": "dist-electron/main.js",
   "scripts": {

@@ -8,7 +8,7 @@ import {
   AlertCircle,
   FolderOpen,
   Loader2,
-  Film,
+  Film, MoveRight, GripVertical,
 } from 'lucide-react';
 import { FolderPicker } from '../components/FolderPicker';
 import { VideoCard } from '../components/VideoCard';
@@ -122,7 +122,7 @@ export function LibraryPage({ searchQuery, selectedVideo, canDrag, onSelectVideo
 
   return (
     <div className="page-fade p-2 h-full flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border border-white/10 bg-gradient-to-r from-accent/15 via-surface to-surface">
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight text-white">Video Library</h1>
           <p className="text-xs text-muted mt-0.5 truncate">
@@ -191,15 +191,23 @@ export function LibraryPage({ searchQuery, selectedVideo, canDrag, onSelectVideo
         </div>
       ) : auth?.connected && selectedFolder ? (
         <div className="flex-1 overflow-y-auto px-1 pb-4 space-y-4">
+          <div role="status" className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-xs">
+            <GripVertical className={canDrag ? 'w-4 h-4 text-success' : 'w-4 h-4 text-muted'} />
+            <strong>{canDrag ? 'Drag a clip' : 'Download a clip'}</strong>
+            <MoveRight className="w-4 h-4 text-accent" />
+            <span>{canDrag ? 'Drop into CapCut' : 'Drag to CapCut · Saved in Downloads / DriveCut'}</span>
+            <span className="ml-auto text-muted">{videos.length} clips</span>
+          </div>
           {videoError && (
             <div className="p-4 rounded-xl bg-error/10 border border-error/30 text-xs text-error flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{videoError}</span>
+              <span role="alert">{videoError}</span>
+              <button className="ml-auto underline" onClick={() => setVideoError(null)}>Dismiss</button>
             </div>
           )}
 
           {loadingVideos ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 clip-grid gap-4">
               {Array.from({ length: 8 }).map((_, i) => (
                 <div
                   key={i}
@@ -225,7 +233,7 @@ export function LibraryPage({ searchQuery, selectedVideo, canDrag, onSelectVideo
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 clip-grid gap-4">
                 {videos.map((video) => (
                   <VideoCard
                     key={video.id}

@@ -1,4 +1,5 @@
-import { Film, Cloud } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Film, Download, Cloud, GripVertical } from 'lucide-react';
 import type { DriveVideo } from '../types/ipc';
 
 interface VideoCardProps {
@@ -43,27 +44,43 @@ export function formatDate(iso: string): string {
 }
 
 export function VideoCard({ video, selected, canDrag, onSelect }: VideoCardProps) {
+  const [local, setLocal] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    setLocal(false);
+    setProgress(null);
+    setError('');
+    return window.drivecut?.cache?.onProgress(p => {
+      if (p.fileId !== video.id) return;
+      setProgress(p.state === 'preparing' ? p.percent : null);
+      setLocal(p.state === 'ready');
+      setError(p.error || '');
+    });
+  }, [video.id, video.modifiedTime]);
+  const enabled = canDrag || local;
   function handleDragStart(e: React.DragEvent<HTMLDivElement>) {
     e.preventDefault();
-    if (!canDrag || !window.drivecut?.drag) return;
+    if (!enabled || !window.drivecut?.drag) return;
     window.drivecut.drag.start([video]);
   }
 
   return (
     <div
-      role="button"
+      role="group"
       tabIndex={0}
-      draggable={Boolean(canDrag)}
+      draggable={Boolean(enabled)}
       onDragStart={handleDragStart}
       onClick={() => onSelect(video)}
       onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           onSelect(video);
         }
       }}
-      title={canDrag ? 'Click to preview · Drag to CapCut' : 'Click to preview · Mount Drive to drag into CapCut'}
-      className={`group text-left rounded-2xl overflow-hidden bg-surface border card-hover flex flex-col cursor-pointer select-none ${
+      title={enabled ? 'Click to preview · Drag to CapCut' : 'Click to preview · Download or mount to drag into CapCut'}
+      className={`group text-left rounded-2xl overflow-hidden bg-surface border card-hover flex flex-col focus-visible:outline-accent ${enabled ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"} select-none ${
         selected
           ? 'border-accent ring-1 ring-accent/40'
           : 'border-border hover:border-accent/50'
@@ -87,6 +104,11 @@ export function VideoCard({ video, selected, canDrag, onSelect }: VideoCardProps
           <span>In Drive</span>
         </span>
 
+        {enabled && (
+          <span className="absolute top-2 right-2 rounded-lg bg-bg/85 p-1 text-white group-hover:bg-accent">
+            <GripVertical className="w-4 h-4" />
+          </span>
+        )}
         {video.durationMillis && (
           <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-bg/85 text-text tabular-nums">
             {formatDuration(video.durationMillis)}
@@ -103,6 +125,25 @@ export function VideoCard({ video, selected, canDrag, onSelect }: VideoCardProps
           <span className="truncate">{formatDate(video.modifiedTime)}</span>
         </div>
       </div>
+      {enabled ? (
+        <div className="drag-strip pointer-events-none">
+          <GripVertical size={15} /> Drag to CapCut
+          <span className="ml-auto text-[10px]">{local ? 'LOCAL' : 'DRIVE'}</span>
+        </div>
+      ) : (
+        <button type="button" className="drag-strip" title="Save a copy in Downloads / DriveCut"
+          onClick={async e => {
+            e.stopPropagation();
+            try {
+              if (!window.drivecut) throw new Error();
+              if (progress !== null) await window.drivecut.cache.cancel([video.id]);
+              else await window.drivecut.cache.prepare([video]);
+            } catch { setError('Download unavailable. Try Mount Drive.'); }
+          }}>
+          <Download size={14} />{progress === null ? 'Download to drag' : 'Cancel · ' + progress + '%'}
+        </button>
+      )}
+      {error && <p role="alert" className="text-xs text-error px-3 pb-2">{error}</p>}
     </div>
   );
 }
