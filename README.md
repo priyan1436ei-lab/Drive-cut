@@ -22,7 +22,9 @@ A Windows desktop app for video editors. Videos stay in Google Drive: browse the
    - Add your email as a **Test user** while in **Testing** status *(Note: in Testing status, refresh tokens expire after **7 days** — click "Reconnect Google Drive" when prompted).*
    - Or publish to **In production** once your app domain & privacy policy are configured.
 4. Go to **Credentials → Create Credentials → OAuth client ID** and select **Desktop app**.
-5. Copy the **Client ID** and **Client Secret** into a `.env` file at the project root (see `.env.example`):
+5. On Windows click **Connect Google Drive** and select the matching Google Desktop client JSON or `.env`. DriveCut encrypts the secret for this Windows user. Keep the original file private. To replace it, quit DriveCut and remove `google-client.enc` in the app user data folder, then reconnect. Older releases may have left `rclone.conf` there. Remove that old file after unmounting.
+
+For local development copy the **Client ID** and **Client Secret** into a `.env` file at the project root (see `.env.example`):
    ```env
    GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
    GOOGLE_CLIENT_SECRET=your-client-secret

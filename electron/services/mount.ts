@@ -2,7 +2,7 @@ import { app } from 'electron';
 import { spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { getValidAccessToken, loadTokens } from './auth';
+import { getOAuthCredentials, getValidAccessToken, loadTokens } from './auth';
 import { getSelectedFolder } from './drive';
 
 export type MountStatus = 'unmounted' | 'mounting' | 'mounted' | 'error';
@@ -58,24 +58,6 @@ function findFreeDriveLetter(): string | null {
     }
   }
   return null;
-}
-
-function getOAuthCredentials(): { clientId: string; clientSecret: string } | null {
-  const envPath = path.join(process.cwd(), '.env');
-  if (fs.existsSync(envPath)) {
-    for (const line of fs.readFileSync(envPath, 'utf-8').split(/\r?\n/)) {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith('#')) continue;
-      const eq = trimmed.indexOf('=');
-      if (eq === -1) continue;
-      const key = trimmed.slice(0, eq).trim();
-      const val = trimmed.slice(eq + 1).trim();
-      if (!process.env[key] && val) process.env[key] = val;
-    }
-  }
-  const clientId = process.env.GOOGLE_CLIENT_ID ?? '';
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET ?? '';
-  return clientId && clientSecret ? { clientId, clientSecret } : null;
 }
 
 function getSettingsPath(): string {
@@ -146,7 +128,7 @@ export async function startMount(): Promise<MountState> {
   if (!creds) {
     setState({
       status: 'error',
-      error: 'Missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET in .env.',
+      error: 'Connect Google Drive first.',
     });
     return getMountState();
   }
@@ -169,20 +151,6 @@ export async function startMount(): Promise<MountState> {
       expiry: new Date(tokens?.expiry_date ?? Date.now() + 3600_000).toISOString(),
     });
 
-    const configPath = path.join(app.getPath('userData'), 'rclone.conf');
-    const configContent = [
-      '[drivecut]',
-      'type = drive',
-      `client_id = ${creds.clientId}`,
-      `client_secret = ${creds.clientSecret}`,
-      'scope = drive.readonly',
-      `root_folder_id = ${folder.id}`,
-      `token = ${rcloneToken}`,
-      '',
-    ].join('\n');
-
-    fs.writeFileSync(configPath, configContent, 'utf-8');
-
     const cacheLimitGb = getCacheLimitGb();
     const bin = getRcloneBinary();
     const args = [
@@ -190,7 +158,7 @@ export async function startMount(): Promise<MountState> {
       'drivecut:',
       letter,
       '--config',
-      configPath,
+      'NUL',
       '--read-only',
       '--vfs-cache-mode',
       'full',
@@ -202,7 +170,15 @@ export async function startMount(): Promise<MountState> {
       '5m',
     ];
 
-    const proc = spawn(bin, args, { windowsHide: true });
+    const proc = spawn(bin, args, { windowsHide: true, env: {
+      ...process.env,
+      RCLONE_CONFIG_DRIVECUT_TYPE: 'drive',
+      RCLONE_CONFIG_DRIVECUT_CLIENT_ID: creds.clientId,
+      RCLONE_CONFIG_DRIVECUT_CLIENT_SECRET: creds.clientSecret,
+      RCLONE_CONFIG_DRIVECUT_SCOPE: 'drive.readonly',
+      RCLONE_CONFIG_DRIVECUT_ROOT_FOLDER_ID: folder.id,
+      RCLONE_CONFIG_DRIVECUT_TOKEN: rcloneToken,
+    } });
     mountedFolderId = folder.id;
     mountProcess = proc;
 
