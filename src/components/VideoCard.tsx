@@ -6,6 +6,7 @@ interface VideoCardProps {
   video: DriveVideo;
   selected?: boolean;
   canDrag?: boolean;
+  isStaged?: boolean;
   onSelect: (video: DriveVideo) => void;
 }
 
@@ -43,25 +44,33 @@ export function formatDate(iso: string): string {
   }
 }
 
-export function VideoCard({ video, selected, canDrag, onSelect }: VideoCardProps) {
-  const [local, setLocal] = useState(false);
+export function VideoCard({ video, selected, canDrag, isStaged, onSelect }: VideoCardProps) {
+  const [local, setLocal] = useState(Boolean(isStaged));
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
-    setLocal(false);
+    setLocal(Boolean(isStaged));
+  }, [isStaged]);
+  useEffect(() => {
     setProgress(null);
     setError('');
     return window.drivecut?.cache?.onProgress(p => {
       if (p.fileId !== video.id) return;
       setProgress(p.state === 'preparing' ? p.percent : null);
-      setLocal(p.state === 'ready');
+      if (p.state === 'ready') setLocal(true);
       setError(p.error || '');
     });
   }, [video.id, video.modifiedTime]);
   const enabled = canDrag || local;
   function handleDragStart(e: React.DragEvent<HTMLDivElement>) {
     e.preventDefault();
-    if (!enabled || !window.drivecut?.drag) return;
+    if (!window.drivecut?.drag) return;
+    if (!enabled) {
+      if (progress === null && window.drivecut?.cache) {
+        window.drivecut.cache.prepare([video]).catch(() => setError('Download unavailable. Try Mount Drive.'));
+      }
+      return;
+    }
     window.drivecut.drag.start([video]);
   }
 
@@ -69,7 +78,7 @@ export function VideoCard({ video, selected, canDrag, onSelect }: VideoCardProps
     <div
       role="group"
       tabIndex={0}
-      draggable={Boolean(enabled)}
+      draggable={true}
       onDragStart={handleDragStart}
       onClick={() => onSelect(video)}
       onKeyDown={(e) => {
@@ -79,11 +88,11 @@ export function VideoCard({ video, selected, canDrag, onSelect }: VideoCardProps
           onSelect(video);
         }
       }}
-      title={enabled ? 'Click to preview · Drag to CapCut' : 'Click to preview · Download or mount to drag into CapCut'}
-      className={`group text-left rounded-2xl overflow-hidden bg-surface border card-hover flex flex-col focus-visible:outline-accent ${enabled ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"} select-none ${
+      title={enabled ? 'Click to preview · Drag to CapCut' : 'Click to preview · Drag or click Download & Drag'}
+      className={`group text-left rounded-2xl overflow-hidden glass-card card-hover flex flex-col focus-visible:outline-accent ${enabled ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"} select-none ${
         selected
           ? 'border-accent ring-1 ring-accent/40'
-          : 'border-border hover:border-accent/50'
+          : 'border-white/10 hover:border-accent/50'
       }`}
     >
       <div className="relative aspect-video w-full bg-bg overflow-hidden flex items-center justify-center pointer-events-none">
@@ -126,12 +135,15 @@ export function VideoCard({ video, selected, canDrag, onSelect }: VideoCardProps
         </div>
       </div>
       {enabled ? (
-        <div className="drag-strip pointer-events-none">
-          <GripVertical size={15} /> Drag to CapCut
-          <span className="ml-auto text-[10px]">{local ? 'LOCAL' : 'DRIVE'}</span>
+        <div className="drag-strip pointer-events-none bg-accent/10 border-t border-white/10 text-text">
+          <GripVertical size={15} className="text-accent" />
+          <span className="font-medium">Drag to CapCut</span>
+          <span className="ml-auto px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-semibold tracking-wide">
+            {local ? 'LOCAL' : 'DRIVE'}
+          </span>
         </div>
       ) : (
-        <button type="button" className="drag-strip" title="Save a copy in Downloads / DriveCut"
+        <button type="button" className="drag-strip relative overflow-hidden border-t border-white/10 hover:bg-accent/15 transition-colors" title="Save a copy in Downloads / DriveCut and drag to CapCut"
           onClick={async e => {
             e.stopPropagation();
             try {
@@ -140,7 +152,17 @@ export function VideoCard({ video, selected, canDrag, onSelect }: VideoCardProps
               else await window.drivecut.cache.prepare([video]);
             } catch { setError('Download unavailable. Try Mount Drive.'); }
           }}>
-          <Download size={14} />{progress === null ? 'Download to drag' : 'Cancel · ' + progress + '%'}
+          {progress !== null && (
+            <span
+              className="absolute inset-y-0 left-0 bg-accent/25 transition-all duration-150"
+              style={{ width: `${progress}%` }}
+            />
+          )}
+          <span className="relative z-10 flex items-center gap-1.5 w-full">
+            <Download size={14} className="text-accent" />
+            <span>{progress === null ? 'Download & Drag' : `Downloading · ${progress}%`}</span>
+            {progress !== null && <span className="ml-auto text-[10px] text-muted">Cancel</span>}
+          </span>
         </button>
       )}
       {error && <p role="alert" className="text-xs text-error px-3 pb-2">{error}</p>}

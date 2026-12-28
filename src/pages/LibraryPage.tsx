@@ -34,6 +34,29 @@ export function LibraryPage({ searchQuery, selectedVideo, canDrag, onSelectVideo
   const [loadingMore, setLoadingMore] = useState(false);
   const [videoError, setVideoError] = useState<string | null>(null);
   const [sort, setSort] = useState<NonNullable<ListVideosOptions['sort']>>('modifiedTime desc');
+  const [stagedIds, setStagedIds] = useState<Set<string>>(() => new Set());
+
+  useEffect(() => {
+    let active = true;
+    window.drivecut?.cache?.info?.().then((info) => {
+      if (!active || !info?.staged) return;
+      setStagedIds(new Set(info.staged.map((s) => s.fileId)));
+    }).catch(() => {});
+    const unsub = window.drivecut?.cache?.onProgress?.((p) => {
+      if (p.state === 'ready') {
+        setStagedIds((prev) => {
+          if (prev.has(p.fileId)) return prev;
+          const next = new Set(prev);
+          next.add(p.fileId);
+          return next;
+        });
+      }
+    });
+    return () => {
+      active = false;
+      unsub?.();
+    };
+  }, []);
 
   const loadVideos = useCallback(
     async (folderId: string, opts?: { pageToken?: string; append?: boolean }) => {
@@ -240,6 +263,7 @@ export function LibraryPage({ searchQuery, selectedVideo, canDrag, onSelectVideo
                     video={video}
                     selected={selectedVideo?.id === video.id}
                     canDrag={canDrag}
+                    isStaged={stagedIds.has(video.id)}
                     onSelect={(v) => onSelectVideo(v, videos)}
                   />
                 ))}
