@@ -30,6 +30,10 @@
         "filter": [
           "rclone.exe"
         ]
+      },
+      {
+        "from": ".env",
+        "to": ".env"
       }
     ],
     "win": {
