@@ -1,7 +1,8 @@
 name: DriveCut Windows installer
 on:
   push:
-    branches: ['release/windows-0.2.1-oauth']
+    branches: ['release/windows-0.2.1-oauth', 'master']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
