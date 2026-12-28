@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 130" width="900" height="130" role="img" aria-label="DriveCut Animated Tech Stack">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1018"/>
+      <stop offset="50%" stop-color="#0f1924"/>
+      <stop offset="100%" stop-color="#0a1219"/>
+    </linearGradient>
+    <linearGradient id="glowLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#2dd4bf" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="pillBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.7"/>
+    </linearGradient>
+    <style>
+      .label { font: 600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #e2e8f0; }
+      .sub { font: 500 10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #5eead4; letter-spacing: 0.8px; }
+      @keyframes slideLeft {
+        0% { transform: translateX(0px); }
+        100% { transform: translateX(-860px); }
+      }
+      @keyframes pulseGlow {
+        0%, 100% { opacity: 0.45; }
+        50% { opacity: 1; }
+      }
+      .track { animation: slideLeft 22s linear infinite; }
+      .glow { animation: pulseGlow 3s ease-in-out infinite; }
+    </style>
+  </defs>
+
+  <rect width="900" height="130" rx="14" fill="url(#bgGrad)" stroke="#1e293b" stroke-width="1.5"/>
+  <rect x="0" y="0" width="900" height="2" fill="url(#glowLine)" class="glow"/>
+  <rect x="0" y="128" width="900" height="2" fill="url(#glowLine)" class="glow"/>
+
+  <text x="450" y="28" text-anchor="middle" class="sub">CORE ARCHITECTURE &amp; TECHNOLOGY PIPELINE</text>
+
+  <clipPath id="viewport">
+    <rect x="16" y="38" width="868" height="76" rx="8"/>
+  </clipPath>
+
+  <g clip-path="url(#viewport)">
+    <g class="track">
+      <!-- Set 1 -->
+      <g transform="translate(20, 46)">
+        <rect width="130" height="58" rx="10" fill="#111c29" stroke="url(#pillBorder)" stroke-width="1.2"/>
+        <text x="65" y="25" text-anchor="middle" class="label">Electron 33</text>
+        <text x="65" y="43" text-anchor="middle" class="sub">DESKTOP SHELL</text>
+      </g>
+      <g transform="translate(164, 46)">
+        <rect width="130" height="58" rx="10" fill="#111c29" stroke="url(#pillBorder)" stroke-width="1.2"/>
+        <text x="65" y="25" text-anchor="middle" class="label">React 18 + Vite</text>
+        <text x="65" y="43" text-anchor="middle" class="sub">LIQUID GLASS UI</text>
+      </g>
+      <g transform="translate(308, 46)">
+        <rect width="130" height="58" rx="10" fill="#111c29" stroke="url(#pillBorder)" stroke-width="1.2"/>
+        <text x="65" y="25" text-anchor="middle" class="label">TypeScript 5.7</text>
+        <text x="65" y="43" text-anchor="middle" class="sub">TYPE-SAFE IPC</text>
+      </g>
+      <g transform="translate(452, 46)">
+        <rect width="130" height="58" rx="10" fill="#111c29" stroke="url(#pillBorder)" stroke-width="1.2"/>
+        <text x="65" y="25" text-anchor="middle" class="label">OAuth 2.0 + PKCE</text>
+        <text x="65" y="43" text-anchor="middle" class="sub">DPAPI ENCRYPTED</text>
+      </g>
+      <g transform="translate(596, 46)">
+        <rect width="130" height="58" rx="10" fill="#111c29" stroke="url(#pillBorder)" stroke-width="1.2"/>
+        <text x="65" y="25" text-anchor="middle" class="label">rclone + WinFsp</text>
+        <text x="65" y="43" text-anchor="middle" class="sub">VIRTUAL DRIVE Z:</text>
+      </g>
+      <g transform="translate(740, 46)">
+        <rect width="130" height="58" rx="10" fill="#111c29" stroke="url(#pillBorder)" stroke-width="1.2"/>
+        <text x="65" y="25" text-anchor="middle" class="label">CapCut Drop</text>
+        <text x="65" y="43" text-anchor="middle" class="sub">NATIVE OS DRAG</text>
+      </g>
+
+      <!-- Set 2 (seamless loop) -->
+      <g transform="translate(880, 46)">
+        <rect width="130" height="58" rx="10" fill="#111c29" stroke="url(#pillBorder)" stroke-width="1.2"/>
+        <text x="65" y="25" text-anchor="middle" class="label">Electron 33</text>
+        <text x="65" y="43" text-anchor="middle" class="sub">DESKTOP SHELL</text>
+      </g>
+      <g transform="translate(1024, 46)">
+        <rect width="130" height="58" rx="10" fill="#111c29" stroke="url(#pillBorder)" stroke-width="1.2"/>
+        <text x="65" y="25" text-anchor="middle" class="label">React 18 + Vite</text>
+        <text x="65" y="43" text-anchor="middle" class="sub">LIQUID GLASS UI</text>
+      </g>
+      <g transform="translate(1168, 46)">
+        <rect width="130" height="58" rx="10" fill="#111c29" stroke="url(#pillBorder)" stroke-width="1.2"/>
+        <text x="65" y="25" text-anchor="middle" class="label">TypeScript 5.7</text>
+        <text x="65" y="43" text-anchor="middle" class="sub">TYPE-SAFE IPC</text>
+      </g>
+      <g transform="translate(1312, 46)">
+        <rect width="130" height="58" rx="10" fill="#111c29" stroke="url(#pillBorder)" stroke-width="1.2"/>
+        <text x="65" y="25" text-anchor="middle" class="label">OAuth 2.0 + PKCE</text>
+        <text x="65" y="43" text-anchor="middle" class="sub">DPAPI ENCRYPTED</text>
+      </g>
+      <g transform="translate(1456, 46)">
+        <rect width="130" height="58" rx="10" fill="#111c29" stroke="url(#pillBorder)" stroke-width="1.2"/>
+        <text x="65" y="25" text-anchor="middle" class="label">rclone + WinFsp</text>
+        <text x="65" y="43" text-anchor="middle" class="sub">VIRTUAL DRIVE Z:</text>
+      </g>
+      <g transform="translate(1600, 46)">
+        <rect width="130" height="58" rx="10" fill="#111c29" stroke="url(#pillBorder)" stroke-width="1.2"/>
+        <text x="65" y="25" text-anchor="middle" class="label">CapCut Drop</text>
+        <text x="65" y="43" text-anchor="middle" class="sub">NATIVE OS DRAG</text>
+      </g>
+    </g>
+  </g>
+</svg>
