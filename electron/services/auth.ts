@@ -50,8 +50,9 @@ export function getOAuthCredentials() {
     if (fs.existsSync(configFile()) && safeStorage.isEncryptionAvailable()) {
       return parseClient(safeStorage.decryptString(fs.readFileSync(configFile())));
     }
-    if (!app.isPackaged) {
-      const env = fs.readFileSync(path.join(app.getAppPath(), '.env'), 'utf8');
+    const envPath = path.join(app.getAppPath(), '.env');
+    if (fs.existsSync(envPath)) {
+      const env = fs.readFileSync(envPath, 'utf8');
       return parseClient(env);
     }
   } catch { /* Prompt on explicit Connect only. */ }

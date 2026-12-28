@@ -24,6 +24,29 @@ import { cancelOfflineCache, startOfflineCache } from './services/offline';
 
 let mainWindow: BrowserWindow | null = null;
 
+if (process.platform === 'win32') {
+  app.setAppUserModelId('com.drivecut.app');
+}
+
+const gotTheLock = app.requestSingleInstanceLock();
+if (!gotTheLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
+  });
+}
+
+process.on('uncaughtException', (err) => {
+  console.error('[main] Uncaught exception:', err);
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('[main] Unhandled rejection:', reason);
+});
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1360,
@@ -32,6 +55,7 @@ function createWindow() {
     minHeight: 600,
     backgroundColor: '#0F1115',
     title: 'DriveCut',
+    icon: path.join(app.getAppPath(), 'build/icon.png'),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
