@@ -1,189 +1,92 @@
-<div align="center">
-  <img src="docs/assets/logo.png" alt="DriveCut Logo" width="140" height="140" />
-  <h1>DriveCut</h1>
-  <p><strong>Cloud Video Studio for Windows</strong></p>
+# DriveCut
 
-  <!-- Animated Typing Banner -->
-  <a href="https://git.io/typing-svg">
-    <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=600&size=18&duration=3000&pause=1000&color=5EEAD4&center=true&vCenter=true&width=720&lines=Browse+Google+Drive+videos+with+instant+thumbnails;Stream+and+seek+live+without+downloading+the+whole+library;Drag+clips+straight+into+CapCut+Desktop+via+rclone+%2B+WinFsp;Liquid+Glass+UI+built+with+Electron%2C+React%2C+and+TypeScript" alt="Typing SVG" />
-  </a>
+**Cloud Video Studio for Windows** — Browse, preview, and drag-and-drop Google Drive videos directly into **CapCut** without downloading your entire cloud library.
 
-  <p>
-    <img src="https://img.shields.io/badge/Version-0.2.1-2dd4bf?style=for-the-badge" alt="Version" />
-    <img src="https://img.shields.io/badge/Platform-Windows%20(win32)-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Platform" />
-    <img src="https://img.shields.io/badge/Electron-33.4.11-47848F?style=for-the-badge&logo=electron&logoColor=white" alt="Electron" />
-    <img src="https://img.shields.io/badge/React-18.3.1-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React" />
-    <img src="https://img.shields.io/badge/TypeScript-5.7.2-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-    <img src="https://img.shields.io/badge/Tailwind_CSS-3.4.17-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
-  </p>
-</div>
-
----
-
-## Table of Contents
-- [Overview](#overview)
-- [Demo & Screenshots](#demo--screenshots)
-- [Key Features](#key-features)
-- [Architecture & Project Structure](#architecture--project-structure)
-- [Security Model](#security-model)
-- [Keyboard Shortcuts](#keyboard-shortcuts)
-- [Setup Guide](#setup-guide)
-- [Run & Build](#run--build)
+[![DriveCut Windows installer](https://github.com/priyan1436ei-lab/Drive-cut/actions/workflows/installer.yml/badge.svg)](https://github.com/priyan1436ei-lab/Drive-cut/actions/workflows/installer.yml)
+[![DriveCut Windows checks](https://github.com/priyan1436ei-lab/Drive-cut/actions/workflows/windows-tests.yml/badge.svg)](https://github.com/priyan1436ei-lab/Drive-cut/actions/workflows/windows-tests.yml)
 
 ---
 
 ## Overview
 
-**DriveCut** is a Windows desktop application built for video editors who store their raw footage in **Google Drive**. Instead of syncing or downloading an entire multi-gigabyte cloud library, DriveCut lets you:
-
-1. **Browse** your Google Drive folders with instant video thumbnails, durations, file sizes, and modified dates.
-2. **Stream & Seek** any clip live inside the built-in **Preview Stage** using HTTP `206 Partial Content` range requests—no full download required.
-3. **Drag & Drop** clips directly into **CapCut Desktop** (or any NLE) via an `rclone` + **WinFsp** virtual drive or local offline cache.
+Video editors working with large Google Drive libraries often waste gigabytes of local storage and hours of waiting just to preview or import a few clips into CapCut. **DriveCut** solves this by mounting your Google Drive as a virtual Windows drive (`Z:`) via `rclone`, presenting your clips in a modern **Liquid Glass** desktop UI, and letting you preview and drag-and-drop clips straight into CapCut.
 
 ---
 
-## Demo & Screenshots
+## Screenshots & Demo
 
-### Walkthrough Video
-- **Full App Demo Recording**: [Watch Demo Video on Google Drive](https://drive.google.com/file/d/1ehJRWcqoANYLMbdebUxYCMqvHGVyuOwC/view?usp=drivesdk)
-  - Demonstrates selecting a Drive folder (`Demo clips`), loading video thumbnails, opening the **Preview Stage** player, tracking live download progress for offline editing, switching to **CapCut Desktop**, and configuring **Settings**.
+### Video Library & Preview Stage
+![DriveCut Video Library and Preview Stage](docs/media/screenshot-1.jpg)
 
-### UI Previews
+### Drag-and-Drop to CapCut & Virtual Mount (`Z:`)
+![DriveCut Virtual Mount and Drag to CapCut](docs/media/screenshot-2.jpg)
 
-| Folder Picker (Loading) | Folder Picker (Selection) |
-| :---: | :---: |
-| ![Folder Loading](docs/assets/folder-loading.jpg) | ![Folder Picker](docs/assets/folder-picker.jpg) |
-
-| Settings & Virtual Drive Cache |
-| :---: |
-| ![Settings](docs/assets/settings.jpg) |
+### Demo Video
+https://github.com/priyan1436ei-lab/Drive-cut/raw/main/docs/media/demo.mp4
 
 ---
 
 ## Key Features
 
-### 1. Google OAuth (Desktop Loopback + PKCE)
-- Authenticates with `drive.readonly` scope using a local loopback redirect and PKCE.
-- OAuth tokens and client credentials are encrypted locally using Electron's `safeStorage` (`google-client.enc`).
-
-### 2. Lazy-Loaded Folder Picker
-- Dynamically loads your Google Drive folder hierarchy (`FolderPicker.tsx`) and remembers your last selected folder across sessions.
-
-### 3. Video Library (`LibraryPage.tsx` & `VideoCard.tsx`)
-- Displays video thumbnails, file size, duration, and modified date.
-- Supports instant search, sorting (e.g., Newest), `pageToken` pagination, and manual refresh.
-
-### 4. Live Range-Streaming Player (`PlayerPanel.tsx` & `stream.ts`)
-- Runs a local `127.0.0.1` HTTP server on a random port with a per-session secret token.
-- Pipes `206 Partial Content` byte-range requests directly from Google Drive for instant seeking.
-- Includes autoplay, buffered seek bar, Next/Previous clip navigation, fullscreen toggle, and codec fallback handling.
-
-### 5. Virtual Drive Mount (`mount.ts`)
-- Integrates `rclone` + **WinFsp** to mount your Google Drive as a Windows drive letter.
-- Provides free drive letter selection, a live mount status pill in the top bar (`TopBar.tsx`), configurable VFS cache size (GB), and clean unmount on app quit.
-
-### 6. Native Drag to CapCut (`drag.ts` & `prepare.ts`)
-- Uses Electron's `webContents.startDrag` for native drag-and-drop into **CapCut Desktop**, plus a **Show in Explorer** fallback.
-
-### 7. Make Available Offline (`offline.ts`)
-- Downloads clips locally with a real-time percentage progress bar, cancellation support, and VFS cache limit warnings.
+- **Google Drive OAuth + PKCE**: Secure loopback authentication; tokens are encrypted locally using Windows DPAPI (`safeStorage`) and never exposed to the renderer UI.
+- **Virtual Drive Mount (`Z:`)**: Automatically mounts your Google Drive using bundled `rclone.exe` so CapCut and Windows Explorer can access clips on demand.
+- **Liquid Glass Video Library**: Fast search, sorting (`Newest`, etc.), folder switching, and instant refresh.
+- **Built-in Preview Stage**: Play/pause (`Space`), seek (`←`/`→` ±5s), volume control, and fullscreen (`F`) before importing.
+- **Drag to CapCut**: Drag any clip card directly into CapCut's timeline or media bin, or click **Download for editing** / **Show in Explorer**.
+- **Clean Windows Installer**: NSIS installer (`DriveCut Setup`) that automatically closes any running `DriveCut.exe` or `rclone.exe` processes before updating.
 
 ---
 
-## Architecture & Project Structure
+## Tech Stack
 
-```text
-driveproject/
-├── electron/
-│   ├── main.ts                 # Electron main process, window lifecycle, IPC handlers
-│   ├── preload.ts              # Context-isolated preload bridge (window.electronAPI)
-│   └── services/
-│       ├── auth.ts             # Google OAuth (Loopback + PKCE) & safeStorage encryption
-│       ├── drive.ts            # Google Drive API v3 client (folders, files, metadata)
-│       ├── stream.ts           # Local 127.0.0.1 HTTP 206 range-streaming server
-│       ├── mount.ts            # rclone + WinFsp virtual drive mount/unmount manager
-│       ├── offline.ts          # Offline download queue, progress tracking & cache
-│       ├── prepare.ts          # Clip preparation for editing/dragging
-│       ├── drag.ts             # Native OS drag-and-drop (webContents.startDrag)
-│       └── paths.ts            # AppData, cache, and resource path helpers
-├── src/
-│   ├── App.tsx                 # Root layout (Sidebar, TopBar, page routing)
-│   ├── main.tsx                # React entry point
-│   ├── index.css               # Tailwind CSS & Liquid Glass styling
-│   ├── pages/
-│   │   ├── LibraryPage.tsx     # Video library grid, search, sort, folder picker
-│   │   └── SettingsPage.tsx    # OAuth status, VFS cache limit, WinFsp status, App Info
-│   ├── components/
-│   │   ├── Sidebar.tsx         # Navigation sidebar (Library, Settings)
-│   │   ├── TopBar.tsx          # Search bar, mount status pill, sidebar toggle
-│   │   ├── FolderPicker.tsx    # Lazy-loaded Google Drive folder tree modal
-│   │   ├── VideoCard.tsx       # Clip card with thumbnail, duration, size, drag/offline
-│   │   └── PlayerPanel.tsx     # Preview Stage video player & controls
-│   └── types/                  # Shared TypeScript interfaces
-├── docs/assets/                # README logo and UI screenshots
-├── package.json                # Dependencies, scripts, and electron-builder config
-└── vite.config.ts              # Vite + vite-plugin-electron configuration
-```
+- **Desktop Shell**: Electron 33, TypeScript
+- **Frontend**: React 18, Tailwind CSS, Lucide Icons, Vite
+- **Cloud Mount**: `rclone` (v1.70.3 bundled for Windows x64)
+- **Packaging & CI**: `electron-builder` (NSIS), GitHub Actions
 
 ---
 
-## Security Model
+## Local Development
 
-- **Read-Only Drive Scope**: Requests only `drive.readonly` so DriveCut never modifies or deletes your cloud files.
-- **Encrypted Token Storage**: OAuth tokens and client secrets are encrypted at rest via Windows DPAPI / Electron `safeStorage`.
-- **Authenticated Local Streaming**: The local HTTP range server binds strictly to `127.0.0.1` on an ephemeral port and validates a per-session secret token.
+### Prerequisites
+- Node.js 22+
+- Windows 10/11 (for virtual drive mount & NSIS packaging)
 
----
-
-## Keyboard Shortcuts
-
-| Key | Action |
-| :--- | :--- |
-| `Space` | Play / Pause |
-| `←` / `→` | Seek Backward / Forward |
-| `F` | Toggle Fullscreen |
-
----
-
-## Setup Guide
-
-### 1. Google Cloud Project & OAuth Credentials
-1. Create a project in [Google Cloud Console](https://console.cloud.google.com/projectcreate).
-2. Enable **Google Drive API** in the [API Library](https://console.cloud.google.com/apis/library/drive.googleapis.com).
-3. Configure the **OAuth consent screen / Branding**:
-   - Choose **External** user type.
-   - Add your email as a **Test user** while in **Testing** status *(Note: in Testing status, refresh tokens expire after **7 days** — click "Reconnect Google Drive" when prompted)*.
-   - Or publish to **In production** once your app domain & privacy policy are configured.
-4. Go to **Credentials → Create Credentials → OAuth client ID** and select **Desktop app**.
-5. On Windows, click **Connect Google Drive** and select the matching Google Desktop client JSON or `.env`. DriveCut encrypts the secret for this Windows user. Keep the original file private.
-
-For local development, copy the **Client ID** and **Client Secret** into a `.env` file at the project root (see `.env.example`):
-
-```env
-GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
-GOOGLE_CLIENT_SECRET=your-client-secret
-```
-
-> `.env` is listed in `.gitignore` — **never commit it**.
-
-### 2. Install WinFsp & rclone
-- **WinFsp** (required for virtual drive mounting): download and install from [https://winfsp.dev/rel/](https://winfsp.dev/rel/).
-- **rclone**: install via `winget install Rclone.Rclone`, or place `rclone.exe` inside `resources/rclone.exe` before building the installer.
+### Setup
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/priyan1436ei-lab/Drive-cut.git
+   cd Drive-cut
+   ```
+2. Install dependencies:
+   ```bash
+   npm ci
+   ```
+3. Create `.env` from `.env.example` and add your Google Desktop OAuth credentials:
+   ```env
+   GOOGLE_CLIENT_ID=your_client_id
+   GOOGLE_CLIENT_SECRET=your_client_secret
+   ```
+4. Run in development mode:
+   ```bash
+   npm run dev
+   ```
 
 ---
 
-## Run & Build
+## Building the Windows `.exe`
 
-### Development / Local Start
-```cmd
-npm install
-npm start
-```
-
-### Build Windows Installer (`.exe`)
-```cmd
-npm install --save-dev electron-builder
+### Local Build
+```bash
 npm run dist:win
 ```
-The NSIS installer will be generated inside `release/`.
-"# Drive-cut" 
+The NSIS installer will be generated in `release/DriveCut Setup <version>.exe`.
+
+### GitHub Actions Build
+Pushing to `main` (or triggering **DriveCut Windows installer** manually from the **Actions** tab) builds `DriveCut-Setup-x64.exe` with `rclone.exe` bundled and uploads it as the `DriveCut-x64` artifact.
+
+---
+
+## License
+
+MIT
