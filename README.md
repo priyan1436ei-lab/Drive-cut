@@ -186,3 +186,4 @@ npm install --save-dev electron-builder
 npm run dist:win
 ```
 The NSIS installer will be generated inside `release/`.
+"# Drive-cut" 
