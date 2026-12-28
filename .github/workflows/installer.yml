@@ -19,8 +19,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Create .env from secrets
         run: |
-          "GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}" | Out-File -FilePath .env -Encoding utf8
-          "GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}" | Out-File -FilePath .env -Encoding utf8 -Append
+          [System.IO.File]::WriteAllText("$PWD\.env", "GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}`nGOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}`n")
       - run: npm run build
       - run: node --test scripts/test-google.cjs scripts/test-drag.cjs scripts/test-mount.cjs scripts/test-windows-access.cjs scripts/test-prepare.cjs
       - run: npx --no-install electron scripts/windows-smoke.cjs
